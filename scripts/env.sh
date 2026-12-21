@@ -5,8 +5,16 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
-# shellcheck disable=SC1091
-[ -f "$REPO_ROOT/.env" ] && set -a && . "$REPO_ROOT/.env" && set +a
+# .env fills in what the environment does not already say, so `PHP_VERSION=8.5
+# ./scripts/bootstrap.sh` wins over a PHP_VERSION in .env - the same precedence docker
+# compose gives the two.
+if [ -f "$REPO_ROOT/.env" ]; then
+    _reactions_env_before="$(export -p)"
+    # shellcheck disable=SC1091
+    set -a && . "$REPO_ROOT/.env" && set +a
+    eval "$_reactions_env_before"
+    unset _reactions_env_before
+fi
 
 # Kept in step with the MyBB the custom theme is exported from, so the theme imports
 # without MyBB's version check having to be waived.
