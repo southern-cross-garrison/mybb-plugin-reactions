@@ -534,3 +534,24 @@ function reactions_admin_log_action(&$args)
         $lang->load('config_reactions', false, true);
     }
 }
+
+/**
+ * Put the plugin back into templates that MyBB has just created or replaced.
+ *
+ * Activation edits every template set the board has at the time. A theme imported later -
+ * a new version of the garrison theme included - brings a template set of its own, whose
+ * postbit the edit never reached, and every post on it went without a bar until the
+ * plugin was deactivated and activated again. Adding a template set, and reverting or
+ * deleting a set's postbit, lose the edit the same way.
+ *
+ * Re-applying is safe whenever it runs: the edits are taken out before they are put in.
+ *
+ * Hooks: admin_style_themes_import_commit, admin_style_templates_add_set_commit,
+ * admin_style_templates_revert_commit, admin_style_templates_delete_template_commit
+ */
+function reactions_admin_reapply_template_edits()
+{
+    require_once MYBB_ROOT . "inc/plugins/reactions/inc/reactions_templates.php";
+
+    reactions_apply_template_edits();
+}

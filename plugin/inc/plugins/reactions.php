@@ -31,6 +31,14 @@ if(defined('IN_ADMINCP'))
     $plugins->add_hook("admin_config_menu", "reactions_admin_config_menu");
     $plugins->add_hook("admin_config_action_handler", "reactions_admin_config_action_handler");
     $plugins->add_hook("admin_tools_get_admin_log_action", "reactions_admin_log_action");
+
+    // The bar reaches the post through template edits made on activation, to the template
+    // sets there were then. Importing or upgrading a theme, adding a template set, or
+    // reverting or deleting a template all leave a set without it, so each puts it back.
+    $plugins->add_hook("admin_style_themes_import_commit", "reactions_admin_reapply_template_edits");
+    $plugins->add_hook("admin_style_templates_add_set_commit", "reactions_admin_reapply_template_edits");
+    $plugins->add_hook("admin_style_templates_revert_commit", "reactions_admin_reapply_template_edits");
+    $plugins->add_hook("admin_style_templates_delete_template_commit", "reactions_admin_reapply_template_edits");
 }
 else
 {
